@@ -1,0 +1,37 @@
+# VulnLens Docker Compose 配置
+# 使用方式: docker compose run vulnlens scan /target/code
+
+version: "3.8"
+
+services:
+  vulnlens:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vulnlens:latest
+    container_name: vulnlens
+    volumes:
+      # 将宿主机代码目录挂载到容器的 /target
+      - ./examples/vulnerable_code:/target:ro
+    environment:
+      # Ollama 服务地址（宿主机）
+      - VULNLENS_LLM_BASE_URL=http://host.docker.internal:11434
+      - VULNLENS_LLM_MODEL=qwen2.5-coder:7b
+    # 默认仅使用规则引擎扫描
+    command: ["scan", "/target", "--severity", "low"]
+    # 启用 LLM 审计时使用以下命令:
+    # command: ["scan", "/target", "--with-llm"]
+
+  # 可选：本地 Ollama 服务
+  # 取消注释以下内容以在 Docker 中运行 Ollama
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   # 启动后拉取模型: docker compose exec ollama ollama pull qwen2.5-coder:7b
+
+# volumes:
+#   ollama_data:
